@@ -1,0 +1,1655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concept-Stage Battery Off-Gas Screening — Depot and Workshop Planning</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F2F4F3; --card:#FFFFFF; --ink:#131D1C; --mid:#4C5C5A; --dim:#71827F;
+  --rule:#D6DEDB; --rule2:#E9EEEC;
+  --neutral:#2F5D73; --review:#A9650C; --escal:#A8321C; --accent:#1F4F5F;
+  --unres:#5B4B7A;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"IBM Plex Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1200px;margin:0 auto;padding:0 20px 80px}
+.mono{font-family:"IBM Plex Mono",monospace}
+
+header.top{padding:32px 0 20px;border-bottom:2px solid var(--ink)}
+.doc-tag{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--dim)}
+h1{font-size:28px;font-weight:700;letter-spacing:-.015em;margin:8px 0 6px;max-width:34ch;line-height:1.18}
+.sub{margin:0;color:var(--mid);max-width:78ch;font-size:15.5px}
+.prep{margin-top:13px;font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--dim);line-height:1.7}
+.prep b{color:var(--ink);font-weight:500}
+
+nav{position:sticky;top:0;z-index:40;background:rgba(242,244,243,.96);
+  backdrop-filter:blur(6px);border-bottom:1px solid var(--rule);margin-bottom:24px}
+nav ul{display:flex;list-style:none;margin:0;padding:0;overflow-x:auto}
+nav a{display:block;padding:10px 12px;font-family:"IBM Plex Mono",monospace;font-size:10px;
+  letter-spacing:.04em;color:var(--dim);text-decoration:none;white-space:nowrap;
+  border-bottom:2px solid transparent}
+nav a:hover{color:var(--ink);border-bottom-color:var(--rule)}
+
+section{margin-top:42px;scroll-margin-top:52px}
+.sec-no{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.17em;
+  text-transform:uppercase;color:var(--accent);display:block;margin-bottom:7px}
+h2{font-size:21px;font-weight:700;letter-spacing:-.012em;margin:0 0 8px;max-width:42ch}
+h3{font-size:14.5px;font-weight:600;margin:22px 0 6px}
+p{max-width:78ch;margin:0 0 12px}
+p.lead{font-size:16px;color:var(--mid)}
+
+/* ---- decision panel ---- */
+.dpanel{border:1px solid var(--rule);background:var(--card)}
+.dgrid{display:grid;grid-template-columns:repeat(5,1fr)}
+@media(max-width:900px){.dgrid{grid-template-columns:repeat(2,1fr)}}
+.dcell{padding:14px 16px;border-right:1px solid var(--rule2)}
+.dcell:last-child{border-right:none}
+.dcell .k{font-family:"IBM Plex Mono",monospace;font-size:8.5px;letter-spacing:.15em;
+  text-transform:uppercase;color:var(--dim)}
+.dcell .v{font-size:23px;font-weight:700;letter-spacing:-.02em;margin-top:5px;line-height:1.12}
+.dcell .v.sm{font-size:14.5px;line-height:1.3;font-weight:600}
+.dcell .n{font-family:"IBM Plex Mono",monospace;font-size:9.5px;color:var(--dim);margin-top:4px;line-height:1.5}
+.dband{padding:14px 18px;border-top:1px solid var(--rule);background:#FAFBFA}
+.dband .t{font-family:"IBM Plex Mono",monospace;font-size:9px;letter-spacing:.15em;
+  text-transform:uppercase;color:var(--dim);margin-bottom:8px}
+.envbar{position:relative;height:26px;background:var(--rule2);margin:8px 0 6px}
+.envbar i{position:absolute;top:0;bottom:0;background:var(--unres);opacity:.3}
+.envbar u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);text-decoration:none}
+.envbar b{position:absolute;top:0;bottom:0;width:1px;background:var(--mid);opacity:.55}
+.envbar span{position:absolute;font-family:"IBM Plex Mono",monospace;font-size:8.5px;
+  color:var(--mid);top:28px;transform:translateX(-50%);white-space:nowrap}
+.envkey{display:flex;gap:18px;flex-wrap:wrap;font-family:"IBM Plex Mono",monospace;
+  font-size:10px;color:var(--mid);margin-top:22px}
+
+/* ---- split ---- */
+.split-head{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--rule);
+  border-top:none;background:var(--card)}
+@media(max-width:820px){.split-head{grid-template-columns:1fr}}
+.sh{padding:11px 18px;border-right:1px solid var(--rule2)}
+.sh:last-child{border-right:none}
+.sh .t{font-family:"IBM Plex Mono",monospace;font-size:9.5px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--dim)}
+.sh .n{font-weight:600;font-size:14.5px;margin-top:2px}
+.sh .d{font-size:12.5px;color:var(--mid);margin-top:2px}
+.split{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--rule);
+  border-top:none;background:var(--card)}
+@media(max-width:820px){.split{grid-template-columns:1fr}}
+.half{padding:10px 12px 6px;border-right:1px solid var(--rule2)}
+.half:last-child{border-right:none}
+svg{width:100%;height:auto;display:block}
+
+/* ---- controls ---- */
+.controls{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--rule);background:var(--card)}
+@media(max-width:900px){.controls{grid-template-columns:1fr}}
+.cg{padding:15px 17px;border-right:1px solid var(--rule2)}
+.cg:last-child{border-right:none}
+.cg h4{font-family:"IBM Plex Mono",monospace;font-size:9.5px;letter-spacing:.15em;
+  text-transform:uppercase;color:var(--accent);margin:0 0 11px;font-weight:500}
+.f{margin-bottom:13px}.f:last-child{margin-bottom:0}
+.f > label{display:flex;justify-content:space-between;align-items:baseline;
+  font-size:12.5px;color:var(--mid);margin-bottom:3px;gap:8px}
+.f > label b{font-family:"IBM Plex Mono",monospace;color:var(--ink);font-weight:600;font-size:13px}
+.hint{font-family:"IBM Plex Mono",monospace;font-size:9.5px;color:var(--dim);
+  margin-top:3px;line-height:1.5;display:block}
+.hint em{font-style:normal;color:var(--escal)}
+input[type=range]{width:100%;height:18px;-webkit-appearance:none;appearance:none;background:transparent;cursor:pointer;display:block}
+input[type=range]::-webkit-slider-runnable-track{height:2px;background:var(--rule)}
+input[type=range]::-moz-range-track{height:2px;background:var(--rule)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;background:var(--accent);margin-top:-5.5px;border-radius:0}
+input[type=range]::-moz-range-thumb{width:13px;height:13px;background:var(--accent);border:none;border-radius:0}
+input[type=number]{width:100%;padding:6px 8px;border:1px solid var(--rule);
+  font-family:"IBM Plex Mono",monospace;font-size:12.5px;background:var(--card);color:var(--ink)}
+input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.seg{display:flex;border:1px solid var(--rule)}
+.seg button{flex:1;padding:7px 3px;background:var(--card);border:none;cursor:pointer;
+  font-family:"IBM Plex Mono",monospace;font-size:10.5px;color:var(--mid);border-right:1px solid var(--rule2)}
+.seg button:last-child{border-right:none}
+.seg button[aria-pressed=true]{background:var(--accent);color:#fff;font-weight:600}
+
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;padding:11px 17px;border:1px solid var(--rule);
+  border-top:none;background:var(--card);align-items:center}
+.toolbar .lbl{font-family:"IBM Plex Mono",monospace;font-size:9.5px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--dim);margin-right:2px}
+.btn{background:var(--card);border:1px solid var(--rule);color:var(--mid);cursor:pointer;
+  font-family:"IBM Plex Mono",monospace;font-size:10.5px;padding:6px 12px}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.alert{border:1px solid var(--rule);border-left:3px solid var(--review);background:var(--card);
+  padding:10px 15px;font-size:12.5px;color:var(--mid);display:flex;gap:10px;
+  align-items:flex-start;margin-top:-1px}
+.alert .ic{font-family:"IBM Plex Mono",monospace;font-size:10.5px;font-weight:600;
+  color:var(--review);flex:none;letter-spacing:.06em;min-width:52px}
+.alert.esc{border-left-color:var(--escal)}.alert.esc .ic{color:var(--escal)}
+
+/* ---- tables ---- */
+table.t{width:100%;border-collapse:collapse;font-size:12.5px;background:var(--card)}
+table.t th{text-align:left;font-family:"IBM Plex Mono",monospace;font-size:8.5px;
+  letter-spacing:.12em;text-transform:uppercase;color:var(--dim);font-weight:500;
+  padding:9px 9px;border-bottom:1.5px solid var(--ink);vertical-align:bottom}
+table.t td{padding:8px 9px;border-bottom:1px solid var(--rule2);vertical-align:top}
+table.t tr:last-child td{border-bottom:none}
+table.t td.n{font-family:"IBM Plex Mono",monospace;white-space:nowrap}
+table.t tr.on td{background:#EEF4F5}
+.twrap{border:1px solid var(--rule);overflow-x:auto}
+.pill{font-family:"IBM Plex Mono",monospace;font-size:9.5px;padding:2px 7px;
+  border:1px solid var(--rule);color:var(--mid);white-space:nowrap;display:inline-block}
+.pill.hi{border-color:var(--escal);color:var(--escal)}
+.pill.md{border-color:var(--review);color:var(--review)}
+.pill.lo{border-color:var(--neutral);color:var(--neutral)}
+.pill.un{border-color:var(--unres);color:var(--unres)}
+.cap{font-family:"IBM Plex Mono",monospace;font-size:10.5px;color:var(--dim);
+  line-height:1.6;margin-top:9px;max-width:92ch}
+.barcell{display:flex;align-items:center;gap:9px}
+.track{width:82px;height:5px;background:var(--rule);position:relative;flex:none}
+.track i{position:absolute;left:0;top:0;bottom:0}
+.track b{position:absolute;top:-2px;bottom:-2px;width:1px;background:var(--ink);opacity:.45}
+
+/* ---- tornado ---- */
+.tornado{border:1px solid var(--rule);background:var(--card);padding:17px 19px}
+.trow{display:grid;grid-template-columns:200px 1fr 118px;gap:12px;align-items:center;
+  padding:6px 0;border-bottom:1px solid var(--rule2)}
+@media(max-width:760px){.trow{grid-template-columns:1fr;gap:4px}}
+.trow:last-child{border-bottom:none}
+.tname{font-size:12.5px}
+.tname small{display:block;color:var(--dim);font-family:"IBM Plex Mono",monospace;font-size:9.5px}
+.tbar{position:relative;height:18px;background:var(--rule2)}
+.tbar i{position:absolute;top:0;bottom:0}
+.tbar u{position:absolute;top:-3px;bottom:-3px;width:1.5px;background:var(--ink);text-decoration:none}
+.tval{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--mid);text-align:right}
+.taxis{display:flex;justify-content:space-between;font-family:"IBM Plex Mono",monospace;
+  font-size:9.5px;color:var(--dim);margin-top:6px;padding-left:212px}
+@media(max-width:760px){.taxis{padding-left:0}}
+
+/* ---- boxes ---- */
+.warnbox{border:1px solid var(--escal);background:#FBF3F1;padding:17px 19px;margin:18px 0}
+.warnbox h4{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--escal);margin:0 0 9px;font-weight:600}
+.warnbox ul{margin:0;padding-left:18px;columns:2;column-gap:26px}
+@media(max-width:700px){.warnbox ul{columns:1}}
+.warnbox li{margin-bottom:5px;font-size:13px;break-inside:avoid}
+.notebox{border:1px solid var(--rule);border-left:3px solid var(--accent);
+  background:var(--card);padding:16px 19px;margin:16px 0}
+.notebox h4{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--accent);margin:0 0 8px;font-weight:500}
+.notebox.un{border-left-color:var(--unres)}
+.notebox.un h4{color:var(--unres)}
+.notebox.esc{border-left-color:var(--escal)}
+.notebox.esc h4{color:var(--escal)}
+.notebox p:last-child{margin-bottom:0}
+.eq{font-family:"IBM Plex Mono",monospace;font-size:12.5px;background:#EEF1F0;
+  border-left:2px solid var(--rule);padding:10px 14px;margin:10px 0;max-width:68ch}
+.eqnote{font-family:"IBM Plex Mono",monospace;font-size:10.5px;color:var(--dim);
+  margin:-4px 0 14px;max-width:78ch;line-height:1.6}
+ul.plain{max-width:78ch;padding-left:19px;margin:0 0 13px}
+ul.plain li{margin-bottom:7px;color:var(--mid)}
+ul.plain li b{color:var(--ink);font-weight:600}
+.live{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:.95em}
+
+/* ---- scaling chain ---- */
+.chain{display:grid;grid-template-columns:1fr 34px 1fr 34px 1fr;align-items:stretch;
+  border:1px solid var(--rule);background:var(--card);margin:16px 0}
+@media(max-width:820px){.chain{grid-template-columns:1fr}}
+.ch{padding:15px 17px}
+.ch .k{font-family:"IBM Plex Mono",monospace;font-size:8.5px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--dim)}
+.ch .v{font-size:15px;font-weight:600;margin-top:5px;line-height:1.3}
+.ch .d{font-size:12px;color:var(--mid);margin-top:5px;line-height:1.5}
+.charr{display:flex;align-items:center;justify-content:center;color:var(--dim);
+  font-family:"IBM Plex Mono",monospace;font-size:16px;background:#FAFBFA;
+  border-left:1px solid var(--rule2);border-right:1px solid var(--rule2)}
+@media(max-width:820px){.charr{padding:6px 0;border:none;border-top:1px solid var(--rule2)}}
+
+/* ---- checklist ---- */
+.chk{border:1px solid var(--rule);background:var(--card)}
+.chkrow{display:grid;grid-template-columns:1fr 300px;gap:12px;padding:8px 16px;
+  border-bottom:1px solid var(--rule2);align-items:center}
+@media(max-width:760px){.chkrow{grid-template-columns:1fr}}
+.chkrow:last-child{border-bottom:none}
+.chkname{font-size:13px}
+.chkname small{display:block;color:var(--dim);font-size:11px}
+.states{display:flex;gap:0;border:1px solid var(--rule)}
+.states button{flex:1;padding:5px 2px;background:var(--card);border:none;cursor:pointer;
+  font-family:"IBM Plex Mono",monospace;font-size:9px;color:var(--dim);
+  border-right:1px solid var(--rule2);letter-spacing:.04em}
+.states button:last-child{border-right:none}
+.states button[aria-pressed=true]{color:#fff;font-weight:600}
+.chksum{padding:12px 16px;background:#FAFBFA;border-top:1px solid var(--rule);
+  font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--mid)}
+
+.tblock{margin-top:50px;border:1px solid var(--ink);display:grid;
+  grid-template-columns:repeat(4,1fr);background:var(--card)}
+@media(max-width:760px){.tblock{grid-template-columns:1fr 1fr}}
+.tb{padding:13px 16px;border-right:1px solid var(--rule)}
+.tb:last-child{border-right:none}
+.tb .k{font-family:"IBM Plex Mono",monospace;font-size:8.5px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--dim)}
+.tb .v{font-size:13px;margin-top:3px;font-weight:500}
+.tb .v small{display:block;font-size:11.5px;font-weight:400;color:var(--mid);margin-top:3px}
+
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{
+  body{background:#fff} nav,.controls,.toolbar,.states{display:none}
+  section{page-break-inside:avoid;break-inside:avoid}
+  @page{margin:15mm}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <div class="doc-tag">Student prototype · Concept-stage screening · Rev. C </div>
+  <h1>Concept-stage battery off-gas screening and decision support for depot and workshop planning</h1>
+  <p class="sub">
+    A preliminary method for judging whether a proposed maintenance hall geometry is sensitive to
+    thermal-runaway off-gas accumulation, how reliable that judgement is and what information would
+    be needed to make it reliable enough to act on.
+  </p>
+  <div class="prep">
+    Prepared by <b>Harsh Rathi</b> <br>
+    All parameters are published values or user inputs.
+  </div>
+</header>
+
+<nav aria-label="Sections"><ul>
+  <li><a href="#s1">01 Decision summary</a></li>
+  <li><a href="#s2">02 Purpose</a></li>
+  <li><a href="#s3">03 Inputs</a></li>
+  <li><a href="#s4">04 Method</a></li>
+  <li><a href="#s5">05 Scaling</a></li>
+  <li><a href="#s6">06 Results</a></li>
+  <li><a href="#s7">07 Layer depth</a></li>
+  <li><a href="#s8">08 Sensitivity</a></li>
+  <li><a href="#s9">09 Next information</a></li>
+  <li><a href="#s10">10 Data request</a></li>
+  <li><a href="#s11">11 Planning</a></li>
+  <li><a href="#s12">12 Evidence register</a></li>
+  <li><a href="#s13">13 Limitations</a></li>
+  <li><a href="#s14">14 Appendix</a></li>
+</ul></nav>
+
+<!-- ============ 01 DECISION SUMMARY ============ -->
+<section id="s1">
+  <span class="sec-no">Section 01</span>
+  <h2>Decision summary</h2>
+  <p class="lead">
+    What is being assessed, What the model returns, How far that result can be trusted, What drives
+    it and What should happen next.
+  </p>
+
+  <div class="dpanel">
+    <div class="dgrid">
+      <div class="dcell">
+        <div class="k">Screening result</div>
+        <div class="v" id="dResult">—</div>
+        <div class="n" id="dResultN">roof-layer assessment</div>
+      </div>
+      <div class="dcell">
+        <div class="k">Evidence quality</div>
+        <div class="v sm" id="dEvid">—</div>
+        <div class="n" id="dEvidN">—</div>
+      </div>
+      <div class="dcell">
+        <div class="k">Sensitivity</div>
+        <div class="v sm" id="dSens">—</div>
+        <div class="n" id="dSensN">—</div>
+      </div>
+      <div class="dcell">
+        <div class="k">Decision confidence</div>
+        <div class="v sm" id="dConf">—</div>
+        <div class="n" id="dConfN">—</div>
+      </div>
+      <div class="dcell">
+        <div class="k">Next action</div>
+        <div class="v sm" id="dAct">—</div>
+        <div class="n" id="dActN">—</div>
+      </div>
+    </div>
+
+    <div class="dband">
+      <div class="t">Credible envelope — result range across the unresolved assumptions</div>
+      <div class="envbar" id="envbar"></div>
+      <div class="envkey">
+        <span>▌ envelope from layer depth, involved fraction and off-gas volume</span>
+        <span>│ classification thresholds</span>
+        <span>▐ current point estimate</span>
+      </div>
+      <div id="envVerdict" style="margin-top:16px"></div>
+    </div>
+  </div>
+
+  <div class="split-head">
+    <div class="sh"><div class="t">Assessment A</div><div class="n">Whole-hall mixing</div>
+      <div class="d">Released gas distributed evenly through the full enclosed volume.</div></div>
+    <div class="sh"><div class="t">Assessment B</div><div class="n">Roof-layer accumulation</div>
+      <div class="d">Buoyant gas confined to a layer of assumed depth beneath the roof.</div></div>
+  </div>
+  <div class="split">
+    <div class="half"><svg id="svgA" viewBox="0 0 560 300" role="img"
+      aria-label="Hall cross-section, whole-hall mixing"></svg></div>
+    <div class="half"><svg id="svgB" viewBox="0 0 560 300" role="img"
+      aria-label="Hall cross-section, roof-layer accumulation"></svg></div>
+  </div>
+
+  <div class="notebox">
+    <h4>Why this matters at concept stage</h4>
+    <p style="font-size:13.5px;margin-bottom:8px">
+      The building decisions this affects - extraction location, battery bay position, separation
+      distances, external standing area, site layout - are inexpensive to accommodate while the
+      layout is fluid and expensive afterwards. They are therefore made, explicitly or otherwise, at
+      the point in a project when least is known.
+    </p>
+    <p style="font-size:13.5px;margin-bottom:0">
+      The purpose here is not to replace detailed engineering. It is to identify potentially
+      sensitive layouts early enough that specialist studies can be commissioned in time, space can
+      be reserved before it is allocated and missing manufacturer information can be requested while
+      it still changes something. No cost saving is claimed, because none has been measured.
+    </p>
+  </div>
+</section>
+
+<!-- ============ 02 PURPOSE ============ -->
+<section id="s2">
+  <span class="sec-no">Section 02</span>
+  <h2>Purpose and scope</h2>
+  <p>
+    Regional operators are replacing diesel multiple units with battery-electric vehicles while the
+    depots that service them are often retained and adapted. A hall sized and ventilated for diesel
+    vehicles was never assessed against the flammable gas volume a traction battery can release.
+  </p>
+  <p>This prototype addresses five questions and no others:</p>
+  <ul class="plain">
+    <li><b>Is this hall geometry potentially sensitive</b> to off-gas accumulation?</li>
+    <li><b>How much does the answer depend</b> on whether gas is assumed to mix or to stratify?</li>
+    <li><b>Which inputs drive the result</b> and how well evidenced is each?</li>
+    <li><b>Is the result robust enough</b> to support the next planning decision?</li>
+    <li><b>What information would be needed</b> to make it robust and who holds it?</li>
+  </ul>
+  <p>
+    <b>Intended users:</b> General planners and project managers at concept and feasibility stage.
+    The model is deliberately too coarse to be useful to a fire engineer or explosion-protection
+    specialist, who would reject its simplifications - correctly.
+  </p>
+  <p>
+    <b>Out of scope:</b> Fire spread and structural fire resistance; Toxic exposure and evacuation;
+    Smoke and heat extraction sizing; Hydrogen refuelling; Electrical safety and HV working
+    procedures; Stationary storage; Ignition probability and any assessment of an existing
+    building's compliance.
+  </p>
+
+  <div class="warnbox">
+    <h4>This output must not be used for</h4>
+    <ul>
+      <li>Determining whether a hall is safe</li>
+      <li>Determining compliance with any regulation</li>
+      <li>Specifying a ventilation system</li>
+      <li>Explosion-protection assessment or zoning</li>
+      <li>Fire strategy approval</li>
+      <li>Emergency response planning approval</li>
+      <li>Submissions to authorities</li>
+      <li>Insurance documentation</li>
+      <li>Occupational safety clearance</li>
+      <li>Final construction decisions without specialist review</li>
+    </ul>
+    <p style="margin:10px 0 0;font-size:12.5px;color:var(--mid)">
+      This model does not predict a thermal runaway event, is not validated, and does not replace CFD
+      simulation or a fire engineer. It is a prototype for prioritising technical review.
+    </p>
+  </div>
+</section>
+
+<!-- ============ 03 INPUTS ============ -->
+<section id="s3">
+  <span class="sec-no">Section 03</span>
+  <h2>Scenario and inputs</h2>
+  <p>
+    Defaults are representative of a two-track regional multiple-unit maintenance hall and correspond
+    to no real project. Every value is adjustable; each is labelled with its evidence status.
+  </p>
+
+  <div class="toolbar">
+    <span class="lbl">Scenario</span>
+    <button class="btn" data-p="module">Single module · LFP</button>
+    <button class="btn" data-p="lfp">Full pack · LFP</button>
+    <button class="btn" data-p="nmc">Full pack · NMC</button>
+    <button class="btn" aria-pressed="true" data-p="cons">Conservative bound</button>
+    <span style="flex:1"></span>
+    <button class="btn" id="btnReset">Reset</button>
+    <button class="btn" id="btnCopy">Copy scenario</button>
+    <button class="btn" id="btnCsv">Export CSV</button>
+    <button class="btn" id="btnPrint">Print</button>
+  </div>
+
+  <div class="controls">
+    <div class="cg">
+      <h4>Hall envelope · user input</h4>
+      <div class="f"><label>Length <b><span id="lL">80</span> m</b></label>
+        <input type="range" id="L" min="30" max="180" step="5" value="80">
+        <span class="hint">30–180 m · [C1] project-specific</span></div>
+      <div class="f"><label>Width <b><span id="lW">25</span> m</b></label>
+        <input type="range" id="W" min="10" max="60" step="1" value="25">
+        <span class="hint">10–60 m · [C1] project-specific</span></div>
+      <div class="f"><label>Clear height <b><span id="lH">9.0</span> m</b></label>
+        <input type="range" id="H" min="5" max="18" step="0.5" value="9">
+        <span class="hint">5–18 m · [C1] project-specific</span></div>
+    </div>
+    <div class="cg">
+      <h4>Traction battery</h4>
+      <div class="f"><label>Pack capacity <b><span id="lE">500</span> kWh</b></label>
+        <input type="range" id="E" min="50" max="1600" step="25" value="500">
+        <span class="hint">50–1600 kWh · [B4] manufacturer-dependent</span></div>
+      <div class="f"><label>Share involved <b><span id="lF">100</span> %</b></label>
+        <input type="range" id="F" min="5" max="100" step="5" value="100">
+        <span class="hint">5–100 % · [B2] <em>unvalidated assumption</em></span></div>
+      <div class="f"><label style="margin-bottom:6px">Cell chemistry</label>
+        <div class="seg" id="chem">
+          <button data-v="lfp">LFP</button><button data-v="nmc">NMC</button>
+          <button data-v="cons" aria-pressed="true">Conservative</button></div>
+        <span class="hint">sets off-gas volume and LEL · [A1–A5]</span></div>
+    </div>
+    <div class="cg">
+      <h4>Event and layer</h4>
+      <div class="f"><label>Layer depth <b><span id="lD">2.5</span> m</b></label>
+        <input type="range" id="D" min="1" max="8" step="0.5" value="2.5">
+        <span class="hint">1–8 m · [B1] <em>unvalidated — dominant driver</em></span></div>
+      <div class="f"><label>Release duration <b><span id="lT">10</span> min</b></label>
+        <input type="range" id="T" min="2" max="60" step="1" value="10">
+        <span class="hint">2–60 min · [B3] <em>unvalidated</em> · dilution figure only</span></div>
+      <div class="f"><label>Vehicle length <b><span id="lV">55</span> m</b></label>
+        <input type="range" id="V" min="15" max="110" step="5" value="55">
+        <span class="hint">15–110 m · [C2] project-specific</span></div>
+    </div>
+  </div>
+  <div id="alerts"></div>
+
+  <h3>Pack-level override</h3>
+  <p style="font-size:13.5px">
+    If pack-level off-gas data is available from the vehicle or battery manufacturer, enter it here.
+    It replaces the cell-to-pack scaling entirely and upgrades the evidence status of the result from
+    unvalidated approximation to manufacturer data.
+  </p>
+  <div class="controls" style="grid-template-columns:repeat(3,1fr)">
+    <div class="cg"><h4>Measured pack off-gas volume</h4>
+      <input type="number" id="packV" placeholder="leave empty to use scaling" step="10" min="0">
+      <span class="hint">m³ at 25 °C, 101 kPa · [B5] manufacturer data</span></div>
+    <div class="cg"><h4>Measured LEL of pack off-gas</h4>
+      <input type="number" id="packLel" placeholder="leave empty to use literature" step="0.1" min="0.5" max="30">
+      <span class="hint">vol-% · [B6] manufacturer or test data</span></div>
+    <div class="cg"><h4>Status</h4>
+      <div id="ovStatus" style="font-family:'IBM Plex Mono',monospace;font-size:12px;
+        color:var(--mid);line-height:1.6;padding-top:4px">Using literature scaling</div></div>
+  </div>
+</section>
+
+<!-- ============ 04 METHOD ============ -->
+<section id="s4">
+  <span class="sec-no">Section 04</span>
+  <h2>Calculation method and model component status</h2>
+  <p>Each component is classified so a reviewer can accept or reject it individually.</p>
+  <div class="twrap">
+    <table class="t">
+      <thead><tr><th style="width:24%">Component</th><th style="width:34%">Relation</th>
+        <th style="width:22%">Status</th><th style="width:20%">Consequence</th></tr></thead>
+      <tbody>
+        <tr><td>Off-gas volume</td><td class="n">V = E × f × v_spec</td>
+          <td><span class="pill md">Simplified approximation</span></td>
+          <td>Linear cell-to-pack scaling — see Section 05</td></tr>
+        <tr><td>Specific off-gas volume</td><td class="n">v_spec [A1–A3]</td>
+          <td><span class="pill lo">Evidence-based (cell scale)</span></td>
+          <td>Published measurements, wrong scale</td></tr>
+        <tr><td>Hall dilution volume</td><td class="n">V_A = L × W × H</td>
+          <td><span class="pill lo">Geometric</span></td>
+          <td>Overstates free volume; no deductions</td></tr>
+        <tr><td>Layer dilution volume</td><td class="n">V_B = L × W × d_layer</td>
+          <td><span class="pill hi">Unvalidated assumption</span></td>
+          <td>Dominant driver — see Section 07</td></tr>
+        <tr><td>Concentration</td><td class="n">c = V / (V_dil + V) × 100</td>
+          <td><span class="pill lo">Arithmetic</span></td>
+          <td>Exact given its inputs</td></tr>
+        <tr><td>Explosion limit</td><td class="n">LEL [A4–A5]</td>
+          <td><span class="pill md">Evidence-based, range</span></td>
+          <td>Single value used per chemistry</td></tr>
+        <tr><td>Screening margin</td><td class="n">25 % of LEL [A6]</td>
+          <td><span class="pill md">Prototype convention</span></td>
+          <td>Not a regulatory limit — see below</td></tr>
+        <tr><td>Indicative dilution flow</td><td class="n">Q = (V/t) × (1/c_t − 1)</td>
+          <td><span class="pill hi">Specialist-dependent</span></td>
+          <td>Not a ventilation design — see 04.2</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>4.1  The screening margin is a convention, not a requirement</h3>
+  <div class="notebox esc">
+    <h4>Prototype screening margin — 25 % of LEL</h4>
+    <p style="font-size:13.5px;margin-bottom:0">
+      This value is a modelling convention used in this prototype to prioritise technical review. It
+      is <b>not</b> presented as a regulatory limit, a compliance criterion or a German normative
+      requirement and no source has been established that prescribes 25 % specifically for this
+      application. Fractions of the explosion limit are widely used as design margins in
+      explosion-protection practice, which is why the value is plausible — not why it is
+      authoritative. It is adjustable in the appendix; changing it moves the threshold at which this
+      prototype flags a case for review and nothing else.
+    </p>
+  </div>
+
+  <h3>4.2  The dilution figure is a planning indicator, not a fan specification</h3>
+  <div class="twrap">
+    <table class="t">
+      <thead><tr><th style="width:30%">Quantity</th><th style="width:22%">Value</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td>Release duration (assumed)</td><td class="n" id="q1">—</td>
+          <td>User assumption [B3]; no measured basis</td></tr>
+        <tr><td>Average release rate</td><td class="n" id="q2">—</td>
+          <td>Total volume ÷ duration. The real release is a decaying burst, so the true peak is higher.</td></tr>
+        <tr><td>Indicative dilution flow</td><td class="n" id="q3">—</td>
+          <td>Air flow that would hold the average release below the screening margin if mixing were perfect</td></tr>
+        <tr><td>Hall ACH equivalent</td><td class="n" id="q4">—</td>
+          <td>The same flow expressed against hall volume, for comparison with conventional figures</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="cap">
+    Average screening rate ≠ peak release rate ≠ final ventilation design. Actual extraction
+    effectiveness depends on source location, buoyancy, roof geometry, ventilation arrangement,
+    capture efficiency, opening positions and transient release behaviour — none of which this model
+    represents. Treat the figure as an order of magnitude indicating whether ventilation is likely to
+    be a significant design constraint.
+  </div>
+</section>
+
+<!-- ============ 05 SCALING ============ -->
+<section id="s5">
+  <span class="sec-no">Section 05</span>
+  <h2>Cell-to-pack scaling — the principal technical weakness</h2>
+  <p>
+    The off-gas figures used here were measured on individual cells. They are scaled linearly to pack
+    energy. This is a screening approximation and is not physically validated.
+  </p>
+  <div class="chain">
+    <div class="ch"><div class="k">Evidence available</div>
+      <div class="v">Cell-level measurement</div>
+      <div class="d">Published tests on individual cells: 0.27 L/Wh (LFP), 0.85–0.96 L/Wh (NMC).
+        Real measurements, at the wrong scale.</div></div>
+    <div class="charr">→</div>
+    <div class="ch"><div class="k">What this model does</div>
+      <div class="v" style="color:var(--escal)">Linear screening scale</div>
+      <div class="d">Multiplies by pack energy and involved fraction. Reproduces none of the vent-path
+        geometry, propagation dynamics, pressure behaviour or release-rate history of a real pack.</div></div>
+    <div class="charr">→</div>
+    <div class="ch"><div class="k">What is required</div>
+      <div class="v">Pack-level data</div>
+      <div class="d">Manufacturer test data at pack scale. Enter it in Section 03 to override the
+        scaling entirely.</div></div>
+  </div>
+  <div class="notebox esc">
+    <h4>What linear scaling does not capture</h4>
+    <p style="font-size:13.5px;margin-bottom:0">
+      A real pack vents through designed paths rather than uniformly; propagates cell to cell over
+      minutes rather than releasing at once; develops internal pressure that changes both rate and
+      direction of release and may be designed to vent outside the vehicle envelope entirely. The
+      net effect on peak concentration could be substantially lower or higher than linear scaling
+      suggests and the direction cannot be determined from public data. This is the single largest
+      technical weakness in the prototype.
+    </p>
+  </div>
+</section>
+
+<!-- ============ 06 RESULTS ============ -->
+<section id="s6">
+  <span class="sec-no">Section 06</span>
+  <h2>Results across scenarios</h2>
+  <div class="twrap">
+    <table class="t">
+      <thead><tr><th style="width:23%">Scenario</th><th style="width:11%">Off-gas</th>
+        <th style="width:19%">A — whole hall</th><th style="width:21%">B — roof layer</th>
+        <th style="width:26%">Screening classification (B)</th></tr></thead>
+      <tbody id="mtx"></tbody>
+    </table>
+  </div>
+  <div class="cap" id="mtxcap">—</div>
+
+  <h3>Classification logic</h3>
+  <div class="twrap">
+    <table class="t">
+      <thead><tr><th style="width:24%">Condition</th><th style="width:30%">Status</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td class="n">below margin</td><td><span class="pill lo">Within preliminary screening range</span></td>
+          <td>No escalation trigger under the selected assumptions. This is not a finding that the
+            design is safe and it does not make detection or ventilation optional.</td></tr>
+        <tr><td class="n">margin to LEL</td><td><span class="pill md">Further technical review recommended</span></td>
+          <td>Below the explosion limit, above the prototype's screening margin.</td></tr>
+        <tr><td class="n">at or above LEL</td><td><span class="pill hi">Specialist assessment required</span></td>
+          <td>A trigger to commission specialist assessment — not a prediction that an explosive
+            atmosphere will occur.</td></tr>
+        <tr><td class="n">envelope spans classes</td><td><span class="pill un">Decision-sensitive</span></td>
+          <td>The evidence does not support a single robust classification. Additional information is
+            required before the result can carry a planning decision.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============ 07 LAYER DEPTH ============ -->
+<section id="s7">
+  <span class="sec-no">Section 07</span>
+  <h2>Decision sensitivity to layer depth</h2>
+  <p>
+    Layer depth is the dominant driver of Assessment B and has no project-specific evidence behind
+    it. The table shows how the classification changes across the plausible range, holding all other
+    inputs at the current scenario.
+  </p>
+  <div class="twrap">
+    <table class="t">
+      <thead><tr><th style="width:14%">Layer depth</th><th style="width:15%">Layer volume</th>
+        <th style="width:14%">Concentration</th><th style="width:15%">% of LEL</th>
+        <th>Classification</th></tr></thead>
+      <tbody id="ladder"></tbody>
+    </table>
+  </div>
+  <div class="cap" id="laddercap">—</div>
+
+  <div class="notebox un">
+    <h4>Status of this assumption</h4>
+    <p style="font-size:13.5px;margin-bottom:6px">
+      <b>Current value:</b> <span class="live" id="ldCur">—</span> ·
+      <b>Evidence:</b> no project-specific evidence; no published basis for any particular value ·
+      <b>Sensitivity:</b> very high
+    </p>
+    <p style="font-size:13.5px;margin-bottom:0">
+      <b>Validation route:</b> CFD simulation of the specific hall and release, full-scale
+      measurement, or specialist assessment of stratification behaviour. No refinement of this model
+      can supply the value; it has to come from outside.
+    </p>
+  </div>
+  <div id="ladderVerdict"></div>
+</section>
+
+<!-- ============ 08 SENSITIVITY ============ -->
+<section id="s8">
+  <span class="sec-no">Section 08</span>
+  <h2>Parameter sensitivity</h2>
+  <p>
+    Each parameter varied individually across its range, others held at the current scenario. Purple
+    bars mark parameters with no published evidence base.
+  </p>
+  <div class="tornado" id="tornado"></div>
+  <div class="cap" id="tcap">—</div>
+  <div class="notebox">
+    <h4>Why deterministic rather than probabilistic</h4>
+    <p style="font-size:13.5px;margin-bottom:0">
+      A Monte Carlo analysis needs a probability distribution per input. None of these parameters has
+      one: The off-gas figures are point measurements from a small number of cell tests and layer
+      depth has no empirical basis at all. Assigning distributions would manufacture confidence
+      rather than quantify it. One at a time variation is used instead, which does not capture
+      interaction between parameters - a known limitation.
+    </p>
+  </div>
+</section>
+
+<!-- ============ 09 NEXT INFORMATION ============ -->
+<section id="s9">
+  <span class="sec-no">Section 09</span>
+  <h2>What information is needed next</h2>
+  <p>Ranked by how much each would reduce the uncertainty in the screening decision.</p>
+  <div class="twrap">
+    <table class="t">
+      <thead><tr><th style="width:4%">#</th><th style="width:19%">Information</th>
+        <th style="width:23%">Why it matters</th><th style="width:11%">Impact</th>
+        <th style="width:19%">Who can provide it</th><th style="width:24%">Validation method</th></tr></thead>
+      <tbody>
+        <tr><td class="n">1</td><td><b>Pack-level off-gas release data</b></td>
+          <td>Removes the linear scaling approximation, the largest technical weakness in the model</td>
+          <td><span class="pill hi">Very high</span></td>
+          <td>Vehicle or battery manufacturer</td>
+          <td>Pack-scale test report with stated conditions and scale</td></tr>
+        <tr><td class="n">2</td><td><b>Stratification behaviour / layer depth</b></td>
+          <td>Dominant driver of Assessment B; currently a judgement with no basis</td>
+          <td><span class="pill hi">Very high</span></td>
+          <td>CFD specialist or fire engineer</td>
+          <td>CFD simulation of the specific hall; full-scale measurement</td></tr>
+        <tr><td class="n">3</td><td><b>Realistic propagation fraction</b></td>
+          <td>Determines whether the event is module-scale or pack-scale — the difference between a
+            minor and a major result</td>
+          <td><span class="pill hi">High</span></td>
+          <td>Battery manufacturer</td>
+          <td>Propagation test data for the specific pack design</td></tr>
+        <tr><td class="n">4</td><td><b>Actual hall geometry</b></td>
+          <td>Replaces illustrative dimensions with the real envelope, including obstructions</td>
+          <td><span class="pill md">High</span></td>
+          <td>Client or survey</td>
+          <td>Survey drawings; deduction of occupied volume</td></tr>
+        <tr><td class="n">5</td><td><b>Vent location and direction</b></td>
+          <td>Determines where gas enters the hall and whether it enters at all</td>
+          <td><span class="pill md">Medium</span></td>
+          <td>Vehicle manufacturer</td>
+          <td>Pack enclosure and vent path documentation</td></tr>
+        <tr><td class="n">6</td><td><b>Existing ventilation configuration</b></td>
+          <td>Determines whether capture at roof level is achievable at all in a retained building</td>
+          <td><span class="pill md">Medium</span></td>
+          <td>Client / building records</td>
+          <td>As-built drawings; commissioning records</td></tr>
+        <tr><td class="n">7</td><td><b>Fire service tactical approach</b></td>
+          <td>Governs water volume and retention, currently a placeholder</td>
+          <td><span class="pill lo">Medium</span></td>
+          <td>Local fire service</td>
+          <td>Tactical plan for the site</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="cap">
+    Items 1–3 are held by manufacturers and specialists rather than being publicly available. Until
+    at least one of them is resolved, this prototype can indicate which cases deserve attention but
+    cannot support a design decision.
+  </div>
+</section>
+
+<!-- ============ 10 DATA REQUEST ============ -->
+<section id="s10">
+  <span class="sec-no">Section 10</span>
+  <h2>Manufacturer data request checklist</h2>
+  <p>
+    A practical aid for structuring an enquiry to a vehicle or battery manufacturer. These are the
+    fields the model would need to stop relying on literature values. They are not regulatory
+    requirements and a manufacturer may reasonably decline to supply some of them.
+  </p>
+  <div class="chk" id="chk"></div>
+  <div class="cap">
+    Mark each field as you establish its status. The summary updates as you go. Export the scenario
+    to capture the current state alongside the model inputs.
+  </div>
+</section>
+
+<!-- ============ 11 PLANNING ============ -->
+<section id="s11">
+  <span class="sec-no">Section 11</span>
+  <h2>Planning interfaces</h2>
+  <p>
+    Where the analysis touches physical planning. The point of the exercise is that technical
+    analysis has to feed into layout decisions, not sit beside them.
+  </p>
+  <div class="twrap">
+    <table class="t">
+      <thead><tr><th style="width:19%">Planning interface</th><th style="width:17%">Model input involved</th>
+        <th style="width:29%">Planning impact</th><th style="width:14%">Evidence status</th>
+        <th style="width:21%">Specialist input required</th></tr></thead>
+      <tbody>
+        <tr><td>Battery maintenance area</td><td class="n">separation distance [A7]</td>
+          <td>Position and extent of the bay; competes with track spacing in a retained hall</td>
+          <td><span class="pill md">Medium</span></td><td>Fire protection</td></tr>
+        <tr><td>Vehicle positioning</td><td class="n">vehicle length [C2]</td>
+          <td>Where the pack sits relative to extraction points and separation boundaries</td>
+          <td><span class="pill lo">High</span></td><td>None at concept stage</td></tr>
+        <tr><td>Track arrangement</td><td class="n">hall geometry [C1]</td>
+          <td>Number of roads that can be retained once separation is applied</td>
+          <td><span class="pill lo">High</span></td><td>Fire protection</td></tr>
+        <tr><td>External standing / quarantine</td><td class="n">vehicle + separation</td>
+          <td>Area, position, and — decisively for rail — a track connection not passing through the hall</td>
+          <td><span class="pill md">Medium</span></td><td>Fire protection; operations</td></tr>
+        <tr><td>Roof-level extraction</td><td class="n">layer depth [B1]; Q</td>
+          <td>Extraction point location and plant capacity</td>
+          <td><span class="pill hi">Low</span></td><td>Ventilation designer; CFD</td></tr>
+        <tr><td>Ventilation plant space</td><td class="n">Q</td>
+          <td>Space reservation for plant and routing — cheap to reserve, expensive to retrofit</td>
+          <td><span class="pill hi">Low</span></td><td>Ventilation designer</td></tr>
+        <tr><td>Fire-service access</td><td class="n">water volume [A8]</td>
+          <td>Access routes, hydrant positions, retention capacity</td>
+          <td><span class="pill hi">Low — placeholder</span></td><td>Fire service; fire protection</td></tr>
+        <tr><td>Separation from occupied areas</td><td class="n">fragment distance</td>
+          <td>Position of offices and welfare relative to the battery bay</td>
+          <td><span class="pill md">Medium — module scale only</span></td><td>Fire protection</td></tr>
+        <tr><td>Adjacent building exposure</td><td class="n">fragment distance</td>
+          <td>Site-wide layout; affects neighbouring plots</td>
+          <td><span class="pill md">Medium</span></td><td>Fire protection</td></tr>
+        <tr><td>Future equipment space</td><td class="n">—</td>
+          <td>Reservation for detection, extraction and quarantine equipment not yet specified</td>
+          <td><span class="pill">Not modelled</span></td><td>All disciplines</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Potential future implementation metrics</h3>
+  <p style="font-size:13.5px">
+    If this method were ever adopted as an internal aid, these are the measures that would show
+    whether it was working. None is measured here; they are listed to indicate what evidence of value
+    would look like.
+  </p>
+  <ul class="plain" style="font-size:13.5px">
+    <li>Projects screened at concept stage</li>
+    <li>Cases escalated to specialist assessment and how many proved justified</li>
+    <li>Unresolved high-impact assumptions carried into design</li>
+    <li>Time from question raised to screening answer</li>
+    <li>Late design changes attributable to battery-related constraints</li>
+    <li>Scenario iterations per project</li>
+  </ul>
+  <div class="cap">Potential future implementation metrics. Not measured. Listed as a proposal only.</div>
+</section>
+
+<!-- ============ 12 EVIDENCE REGISTER ============ -->
+<section id="s12">
+  <span class="sec-no">Section 12</span>
+  <h2>Evidence and assumption register</h2>
+  <p>
+    Every parameter with its evidence type, the scale at which it was measured, its applicability to
+    this application and what would validate it. The purpose is to separate what is known from what
+    is assumed.
+  </p>
+  <div class="toolbar" style="border-bottom:none">
+    <span class="lbl">Filter</span>
+    <button class="btn" data-flt="all" aria-pressed="true">All</button>
+    <button class="btn" data-flt="Low">Low confidence</button>
+    <button class="btn" data-flt="Medium">Medium</button>
+    <button class="btn" data-flt="High">High</button>
+    <button class="btn" data-flt="sens">High sensitivity</button>
+    <button class="btn" data-flt="ver">Source verification required</button>
+  </div>
+  <div class="twrap">
+    <table class="t">
+      <thead><tr>
+        <th style="width:4%">ID</th><th style="width:13%">Parameter</th><th style="width:8%">Value</th>
+        <th style="width:11%">Evidence type</th><th style="width:8%">Scale</th>
+        <th style="width:13%">Applicability</th><th style="width:8%">Confidence</th>
+        <th style="width:8%">Sensitivity</th><th style="width:10%">Model role</th>
+        <th style="width:17%">Validation required</th></tr></thead>
+      <tbody id="reg"></tbody>
+    </table>
+  </div>
+  <div class="cap">
+    Confidence reflects the strength of the evidence, not the care taken in choosing the value. "Low"
+    means the value is a judgement with no published basis. Where a figure was taken from a secondary
+    summary rather than traced to its primary publication, it is marked <b>source verification
+    required</b> rather than being given a citation it has not earned.
+  </div>
+</section>
+
+<!-- ============ 13 LIMITATIONS ============ -->
+<section id="s13">
+  <span class="sec-no">Section 13</span>
+  <h2>Limitations and validation roadmap</h2>
+  <ul class="plain">
+    <li><b>Linear cell-to-pack scaling.</b> Not physically validated; the largest technical weakness.
+      See Section 05.</li>
+    <li><b>Layer depth is an unvalidated assumption</b> and dominates the result. See Section 07.</li>
+    <li><b>Single LEL per chemistry.</b> Reported NMC values span roughly 6.3–9.2 vol-%.</li>
+    <li><b>Steady-state relation on a transient event.</b> Screening approximation only.</li>
+    <li><b>Free volume overstated.</b> No deduction for vehicles, equipment or structure.</li>
+    <li><b>No temperature correction.</b> Off-gas is released hot; ambient normalisation understates
+      the immediate displaced volume.</li>
+    <li><b>Ignition probability not addressed.</b> The model estimates whether a flammable mixture
+      could form, not whether it would ignite.</li>
+    <li><b>Several sources are secondary.</b> Figures marked "source verification required" have not
+      been traced to primary publications.</li>
+    <li><b>No validation of any kind.</b> Not checked against measurement, reference case, or
+      specialist review.</li>
+  </ul>
+
+  <div class="twrap">
+    <table class="t">
+      <thead><tr><th style="width:5%">Stage</th><th style="width:19%">Objective</th>
+        <th style="width:21%">Required input</th><th style="width:18%">Expertise</th>
+        <th style="width:21%">Expected output</th><th style="width:16%">Status</th></tr></thead>
+      <tbody>
+        <tr><td class="n">1</td><td>Source verification</td><td>Access to primary publications</td>
+          <td>Author with library access</td><td>Every constant traced to a primary source or removed</td>
+          <td><span class="pill md">Not started</span></td></tr>
+        <tr><td class="n">2</td><td>Desk review of the model</td><td>This document and its equations</td>
+          <td>Process or fire engineer</td><td>Confirmed or corrected equations, units, logic</td>
+          <td><span class="pill md">Not started</span></td></tr>
+        <tr><td class="n">3</td><td>Data improvement</td><td>Pack-level off-gas data; verified geometry</td>
+          <td>Planner with manufacturer access</td><td>Literature defaults replaced by project data</td>
+          <td><span class="pill hi">Blocking — not obtainable independently</span></td></tr>
+        <tr><td class="n">4</td><td>Specialist review</td><td>Stage 3 outputs</td>
+          <td>Fire engineer; ventilation designer; explosion-protection specialist</td>
+          <td>Judgement on whether the screening logic is sound</td>
+          <td><span class="pill md">Not started</span></td></tr>
+        <tr><td class="n">5</td><td>Higher-fidelity modelling</td><td>Geometry; release profile; ventilation arrangement</td>
+          <td>CFD specialist</td><td>Layer depth derived rather than assumed</td>
+          <td><span class="pill md">Not started</span></td></tr>
+        <tr><td class="n">6</td><td>Pilot application</td><td>Anonymised or synthetic depot scenario</td>
+          <td>Planning team</td><td>Whether the workflow fits concept-stage practice</td>
+          <td><span class="pill md">Not started</span></td></tr>
+        <tr><td class="n">7</td><td>Deployment decision</td><td>Stages 1–6</td>
+          <td>Planning management</td><td>Whether the method is useful as an internal aid</td>
+          <td><span class="pill md">Not started</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============ 14 APPENDIX ============ -->
+<section id="s14">
+  <span class="sec-no">Section 14</span>
+  <h2>Appendix</h2>
+
+  <h3>Adjustable constants</h3>
+  <p style="font-size:13.5px">
+    A reviewer should be able to disagree with these inside the tool rather than around it.
+  </p>
+  <div class="controls" style="grid-template-columns:repeat(4,1fr)">
+    <div class="cg" style="padding:13px 15px"><h4>[A1] Off-gas, LFP</h4>
+      <input type="number" id="cLfp" value="0.27" step="0.01" min="0.01" max="10">
+      <span class="hint">L/Wh · cell scale</span></div>
+    <div class="cg" style="padding:13px 15px"><h4>[A2] Off-gas, NMC</h4>
+      <input type="number" id="cNmc" value="0.90" step="0.01" min="0.01" max="10">
+      <span class="hint">L/Wh · cell scale · 0.85–0.96</span></div>
+    <div class="cg" style="padding:13px 15px"><h4>[A3] Conservative bound</h4>
+      <input type="number" id="cCons" value="2.00" step="0.05" min="0.01" max="10">
+      <span class="hint">L/Wh · bounding assumption</span></div>
+    <div class="cg" style="padding:13px 15px"><h4>[A4] LEL, LFP</h4>
+      <input type="number" id="cLelL" value="6.2" step="0.1" min="0.5" max="30">
+      <span class="hint">vol-% · H₂-dominated</span></div>
+    <div class="cg" style="padding:13px 15px"><h4>[A5] LEL, NMC</h4>
+      <input type="number" id="cLelN" value="7.9" step="0.1" min="0.5" max="30">
+      <span class="hint">vol-% · range 6.3–9.2</span></div>
+    <div class="cg" style="padding:13px 15px"><h4>[A6] Screening margin</h4>
+      <input type="number" id="cTgt" value="25" step="5" min="5" max="100">
+      <span class="hint">% LEL · prototype convention</span></div>
+    <div class="cg" style="padding:13px 15px"><h4>[A7] Separation distance</h4>
+      <input type="number" id="cSep" value="5" step="0.5" min="0" max="50">
+      <span class="hint">m · road-vehicle guidance</span></div>
+    <div class="cg" style="padding:13px 15px"><h4>[A8] Cooling water rate</h4>
+      <input type="number" id="cWat" value="300" step="25" min="0" max="5000">
+      <span class="hint">L/min · placeholder</span></div>
+  </div>
+
+  <h3>Worked example — reference case by hand</h3>
+  <div class="eq" style="max-width:none;line-height:1.9">
+V_gas   = 500 kWh × 1.00 × 2.00 L/Wh = 500 000 Wh × 2.00 L/Wh = 1 000 000 L ≈ 1 000 m³<br>
+V_hall  = 80 × 25 × 9.0 = 18 000 m³<br>
+V_layer = 80 × 25 × 2.5 =  5 000 m³<br>
+c_A     = 1 000 / (18 000 + 1 000) × 100 =  5.3 vol-%  →  5.3 / 6.2 × 100 ≈  85 % of LEL<br>
+c_B     = 1 000 / ( 5 000 + 1 000) × 100 = 16.7 vol-%  → 16.7 / 6.2 × 100 ≈ 270 % of LEL
+  </div>
+  <p style="font-size:13.5px;color:var(--mid)">
+    The same event, two assumptions, ≈85 % and ≈270 % of the explosion limit. Neither is a
+    prediction. The useful output is the size of the gap and the fact that it straddles a decision
+    boundary.
+  </p>
+
+  <h3>Source register</h3>
+  <div class="twrap">
+    <table class="t">
+      <thead><tr><th style="width:6%">ID</th><th style="width:22%">Used for</th>
+        <th style="width:17%">Source type</th><th style="width:19%">Applicability</th>
+        <th style="width:14%">Evidence quality</th><th style="width:22%">Status</th></tr></thead>
+      <tbody>
+        <tr><td class="n">[A1]</td><td>LFP off-gas volume</td><td>Published experimental review</td>
+          <td>Cell scale; not pack scale</td><td><span class="pill md">Medium</span></td>
+          <td><span class="pill md">Source verification required</span></td></tr>
+        <tr><td class="n">[A2]</td><td>NMC off-gas volume</td><td>Published experimental review</td>
+          <td>Cell scale; not pack scale</td><td><span class="pill md">Medium</span></td>
+          <td><span class="pill md">Source verification required</span></td></tr>
+        <tr><td class="n">[A3]</td><td>Conservative off-gas bound</td><td>Engineering convention</td>
+          <td>Bounding value; no physical case</td><td><span class="pill hi">Low</span></td>
+          <td><span class="pill md">Source verification required</span></td></tr>
+        <tr><td class="n">[A4]</td><td>LFP mixture LEL</td><td>Published experimental data</td>
+          <td>Cell-scale off-gas composition</td><td><span class="pill md">Medium</span></td>
+          <td><span class="pill md">Source verification required</span></td></tr>
+        <tr><td class="n">[A5]</td><td>NMC mixture LEL</td><td>Published experimental data</td>
+          <td>Cell scale; wide reported spread</td><td><span class="pill md">Medium</span></td>
+          <td><span class="pill md">Source verification required</span></td></tr>
+        <tr><td class="n">[A6]</td><td>Screening margin</td><td>Prototype convention</td>
+          <td>Not application-specific</td><td><span class="pill hi">Low</span></td>
+          <td><span class="pill hi">No source establishes 25 % for this use</span></td></tr>
+        <tr><td class="n">[A7]</td><td>Separation distance</td><td>Insurer / industry guidance</td>
+          <td>Stationary and road vehicles; rail transfer unestablished</td>
+          <td><span class="pill md">Medium</span></td>
+          <td><span class="pill md">Source verification required</span></td></tr>
+        <tr><td class="n">[A8]</td><td>Cooling water rate</td><td>Illustrative placeholder</td>
+          <td>None</td><td><span class="pill hi">None</span></td>
+          <td><span class="pill hi">No source — placeholder</span></td></tr>
+        <tr><td class="n">[A9]</td><td>Jet flame ≤ 5 m; fragments &gt; 30 m; HF measured</td>
+          <td>Published module-scale test programme</td>
+          <td>2.65 and 6.85 kWh second-life NMC modules; pack-scale extrapolation unestablished</td>
+          <td><span class="pill lo">Higher — named test programme</span></td>
+          <td><span class="pill md">Primary report not consulted directly</span></td></tr>
+        <tr><td class="n">[A10]</td><td>Dilution ventilation relation</td>
+          <td>Battery-room ventilation practice</td>
+          <td>Steady hydrogen evolution from charging; not transient off-gas release</td>
+          <td><span class="pill hi">Applied outside intended scope</span></td>
+          <td><span class="pill hi">Specialist confirmation required</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="cap">
+    Several figures were taken from secondary summaries. Tracing each to its primary publication is
+    Stage 1 of the validation roadmap and should precede any further use of this material. No
+    reference in this prototype has been invented; where a source could not be confidently
+    established, that is stated instead.
+  </div>
+
+  <h3>What this project demonstrates</h3>
+  <ul class="plain">
+    <li>Translating a planning question into a quantitative model with explicit boundaries.</li>
+    <li>Building a self-contained tool a non-author can operate and contest.</li>
+    <li>Separating what is measured, what is approximated, and what is assumed.</li>
+    <li>Comparing two physical interpretations rather than defending one.</li>
+    <li>Reporting that the dominant driver is unevidenced, even though it weakens the conclusion.</li>
+    <li>Declining to produce a single classification when the evidence does not support one.</li>
+    <li>Connecting the calculation to layout decisions and to a data request that could be sent tomorrow.</li>
+  </ul>
+</section>
+
+<div class="tblock">
+  <div class="tb"><div class="k">Document</div><div class="v">Off-gas screening prototype
+    <small>Rev. C · August 2026</small></div></div>
+  <div class="tb"><div class="k">Prepared by</div><div class="v">Harsh Rathi
+    <small>M.Sc. Chemical &amp; Energy Engineering<br>OVGU Magdeburg</small></div></div>
+  <div class="tb"><div class="k">Status</div><div class="v">Unvalidated prototype
+    <small>Screening only. Not a safety<br>determination or design output.</small></div></div>
+  <div class="tb"><div class="k">Data basis</div><div class="v">Published literature
+    <small>Cell-scale data scaled linearly.<br>No measurements performed.</small></div></div>
+</div>
+
+</div>
+
+<script>
+(function(){
+"use strict";
+
+var DEF={lfp:0.27,nmc:0.90,cons:2.00,lelL:6.2,lelN:7.9,tgt:25,sep:5,wat:300};
+var BASE={L:80,W:25,H:9,E:500,F:100,D:2.5,T:10,V:55,chem:"cons"};
+var K=Object.assign({},DEF), S=Object.assign({},BASE);
+var OV={packV:null, packLel:null};
+
+function $(i){return document.getElementById(i);}
+function num(n,d){ if(!isFinite(n))return"—";
+  d=(d===undefined)?0:d;
+  return n.toLocaleString("en-GB",{minimumFractionDigits:d,maximumFractionDigits:d}); }
+function sig2(n){ if(!isFinite(n)||n===0)return"0";
+  var m=Math.pow(10,Math.floor(Math.log10(Math.abs(n)))-1);
+  return num(Math.round(n/m)*m,0); }
+function approx(n){ return "\u2248"+sig2(n); }
+function pctR(n){ // percent of LEL, rounded to avoid false precision
+  if(!isFinite(n)) return "—";
+  if(n<10) return num(Math.round(n),0);
+  if(n<100) return num(Math.round(n/5)*5,0);
+  return num(Math.round(n/10)*10,0); }
+
+function calc(o){
+  o=o||{};
+  var st=Object.assign({},S,o);
+  var kk=Object.assign({},K);
+  var v = (o.vspec!==undefined) ? o.vspec
+        : (st.chem==="lfp"?kk.lfp:(st.chem==="nmc"?kk.nmc:kk.cons));
+  var lel = (o.lel!==undefined) ? o.lel
+        : (OV.packLel!==null ? OV.packLel
+        : (st.chem==="nmc"?kk.lelN:kk.lelL));
+
+  var hall=st.L*st.W*st.H;
+  var dLay=Math.min(st.D,st.H);
+  var layer=st.L*st.W*dLay;
+  var gas = (OV.packV!==null && o.vspec===undefined && o.ignoreOverride!==true)
+        ? OV.packV
+        : st.E*(st.F/100)*1000*v/1000;
+  var cA=gas/(hall+gas)*100, cB=gas/(layer+gas)*100;
+  var tgt=kk.tgt/100*lel/100;
+  var rate=gas/(st.T/60);
+  var Q=rate*(1/tgt-1);
+  var gAt=tgt*layer/(1-tgt);
+  var tMin=rate>0?gAt/rate*60:Infinity;
+  return {v:v,lel:lel,hall:hall,layer:layer,dLay:dLay,gas:gas,cA:cA,cB:cB,
+    lelA:cA/lel*100, lelB:cB/lel*100, rate:rate,
+    Q:Q, ach:Q/hall, tMin:(tMin>st.T?null:tMin),
+    quar:(st.V+2*kk.sep)*(3.1+2*kk.sep), water:kk.wat/1000*(st.T+30)};
+}
+
+function classify(p){
+  if(p>=100) return {i:3,code:"ESC-3",col:"#A8321C",t:"Specialist assessment required",pill:"hi"};
+  if(p>=K.tgt) return {i:2,code:"REV-2",col:"#A9650C",t:"Further technical review recommended",pill:"md"};
+  return {i:1,code:"SCR-1",col:"#2F5D73",t:"Within preliminary screening range",pill:"lo"};
+}
+
+/* -------- credible envelope across unresolved assumptions -------- */
+function envelope(){
+  var dMax=Math.min(8,S.H), dMin=1;
+  var lo, hi;
+  if(OV.packV!==null){
+    // pack data given: only layer depth remains unresolved
+    lo=calc({D:dMax}).lelB;
+    hi=calc({D:dMin}).lelB;
+  } else {
+    lo=calc({D:dMax, F:20, vspec:0.27, lel:9.2}).lelB;
+    hi=calc({D:dMin, F:100, vspec:2.0, lel:6.2}).lelB;
+  }
+  return {lo:Math.min(lo,hi), hi:Math.max(lo,hi)};
+}
+
+/* -------- drawing -------- */
+function draw(svg,r,mode){
+  var x0=54,x1=506,yTop=44,yG=232, hpx=yG-yTop;
+  var depthM=(mode==="A")?S.H:r.dLay;
+  var dpx=hpx*(depthM/S.H);
+  var pct=(mode==="A")?r.lelA:r.lelB;
+  var cl=classify(pct), c=cl.col;
+  var op=Math.max(.10,Math.min(.42,pct/260));
+  var vFrac=Math.min(.84,S.V/S.L), vW=(x1-x0)*vFrac, vX=x0+((x1-x0)-vW)/2;
+  var platY=yTop+hpx*Math.min(.9,2.7/S.H);
+  var s='<defs><pattern id="hp'+mode+'" width="8" height="8" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">'
+   +'<line x1="0" y1="0" x2="0" y2="8" stroke="'+c+'" stroke-width="1.2" opacity="'+(op*1.6).toFixed(2)+'"/></pattern>'
+   +'<marker id="am'+mode+'" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">'
+   +'<path d="M0,1 L6,4 L0,7" fill="none" stroke="#71827F" stroke-width="1"/></marker></defs>';
+  for(var x=x0-12;x<x1+14;x+=11)
+    s+='<line x1="'+x+'" y1="'+yG+'" x2="'+(x-7)+'" y2="'+(yG+8)+'" stroke="#C3CECB" stroke-width=".8"/>';
+  s+='<line x1="'+(x0-14)+'" y1="'+yG+'" x2="'+(x1+14)+'" y2="'+yG+'" stroke="#4C5C5A" stroke-width="1.3"/>';
+  s+='<rect x="'+x0+'" y="'+yTop+'" width="'+(x1-x0)+'" height="'+dpx+'" fill="'+c+'" opacity="'+op.toFixed(2)+'"/>';
+  s+='<rect x="'+x0+'" y="'+yTop+'" width="'+(x1-x0)+'" height="'+dpx+'" fill="url(#hp'+mode+')"/>';
+  s+='<line x1="'+x0+'" y1="'+(yTop+dpx)+'" x2="'+x1+'" y2="'+(yTop+dpx)+'" stroke="'+c+'" stroke-width="1.3" stroke-dasharray="7 4"/>';
+  s+='<path d="M'+x0+','+yG+' L'+x0+','+yTop+' L'+x1+','+yTop+' L'+x1+','+yG+'" fill="none" stroke="#131D1C" stroke-width="1.7"/>';
+  s+='<line x1="'+(vX-8)+'" y1="'+platY+'" x2="'+(vX+vW+8)+'" y2="'+platY+'" stroke="#2F5D73" stroke-width="1.1" stroke-dasharray="4 4"/>';
+  s+='<text x="'+(vX+vW+12)+'" y="'+(platY+3.5)+'" font-family="IBM Plex Mono,monospace" font-size="9" fill="#2F5D73">roof working level</text>';
+  if(platY<=yTop+dpx){
+    for(var i=1;i<=3;i++){var ix=vX+vW*i/4;
+      s+='<circle cx="'+ix+'" cy="'+platY+'" r="3.2" fill="none" stroke="'+c+'" stroke-width="1.3"/>';
+      s+='<circle cx="'+ix+'" cy="'+platY+'" r="1.1" fill="'+c+'"/>';}
+  }
+  var vy=yG-56;
+  s+='<rect x="'+vX+'" y="'+vy+'" width="'+vW+'" height="56" fill="#F2F4F3" stroke="#4C5C5A" stroke-width="1.2"/>';
+  s+='<rect x="'+(vX+12)+'" y="'+(vy-9)+'" width="'+(vW-24)+'" height="9" fill="none" stroke="#4C5C5A" stroke-width="1"/>';
+  s+='<rect x="'+(vX+vW*.34)+'" y="'+(vy+38)+'" width="'+(vW*.32)+'" height="13" fill="none" stroke="'+c+'" stroke-width="1.2"/>';
+  s+='<text x="'+(vX+vW/2)+'" y="'+(vy+31)+'" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="9.5" fill="#4C5C5A">'+num(S.E,0)+' kWh pack</text>';
+  s+='<line x1="'+(x0-26)+'" y1="'+yTop+'" x2="'+(x0-26)+'" y2="'+yG+'" stroke="#71827F" stroke-width=".8" marker-start="url(#am'+mode+')" marker-end="url(#am'+mode+')"/>';
+  s+='<text x="'+(x0-32)+'" y="'+((yTop+yG)/2)+'" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="9.5" fill="#71827F" transform="rotate(-90 '+(x0-32)+' '+((yTop+yG)/2)+')">'+S.H.toFixed(1)+' m</text>';
+  s+='<line x1="'+(x1+22)+'" y1="'+yTop+'" x2="'+(x1+22)+'" y2="'+(yTop+dpx)+'" stroke="'+c+'" stroke-width=".8" marker-start="url(#am'+mode+')" marker-end="url(#am'+mode+')"/>';
+  s+='<text x="'+(x1+30)+'" y="'+(yTop+dpx/2)+'" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="9.5" fill="'+c+'" transform="rotate(-90 '+(x1+30)+' '+(yTop+dpx/2)+')">'+depthM.toFixed(1)+' m</text>';
+  var conc=(mode==="A")?r.cA:r.cB;
+  s+='<text x="'+((x0+x1)/2)+'" y="32" text-anchor="middle" font-family="IBM Plex Sans,sans-serif" font-weight="700" font-size="13.5" fill="'+c+'">'
+    +num(conc,1)+' vol-% \u00b7 \u2248'+pctR(pct)+' % of LEL</text>';
+  s+='<text x="'+((x0+x1)/2)+'" y="'+(yG+26)+'" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="9.5" fill="#71827F">'
+    +(mode==="A"?"dilution volume = whole hall, "+num(r.hall,0)+" m\u00b3":"dilution volume = roof layer, "+num(r.layer,0)+" m\u00b3")+'</text>';
+  svg.innerHTML=s;
+}
+
+/* -------- scenarios -------- */
+var ROWS=[
+ {k:"module",chem:"lfp",F:20,lab:"Single module, LFP",sub:"20 % of pack involved"},
+ {k:"lfp",chem:"lfp",F:100,lab:"Full pack, LFP",sub:"H\u2082-dominated mixture"},
+ {k:"nmc",chem:"nmc",F:100,lab:"Full pack, NMC",sub:"CO-dominated mixture"},
+ {k:"cons",chem:"cons",F:100,lab:"Conservative bound",sub:"2 L/Wh with lowest LEL"}
+];
+
+function matrix(active){
+  var h="";
+  ROWS.forEach(function(row){
+    var r=calc({chem:row.chem,F:row.F,ignoreOverride:true});
+    var cA=classify(r.lelA), cB=classify(r.lelB);
+    h+='<tr class="'+(row.k===active?"on":"")+'">'
+      +'<td><b>'+row.lab+'</b><br><span style="color:var(--dim);font-size:11.5px">'+row.sub+'</span></td>'
+      +'<td class="n">'+approx(r.gas)+' m\u00b3</td>'
+      +'<td class="n"><div class="barcell"><div class="track"><i style="width:'
+        +Math.min(100,r.lelA/1.6)+'%;background:'+cA.col+'"></i><b style="left:15.6%"></b></div>'
+      +'<span style="color:'+cA.col+'">\u2248'+pctR(r.lelA)+' %</span></div></td>'
+      +'<td class="n"><div class="barcell"><div class="track"><i style="width:'
+        +Math.min(100,r.lelB/1.6)+'%;background:'+cB.col+'"></i><b style="left:15.6%"></b></div>'
+      +'<span style="color:'+cB.col+';font-weight:600">\u2248'+pctR(r.lelB)+' %</span></div></td>'
+      +'<td><span class="pill '+cB.pill+'">'+cB.t+'</span></td></tr>';
+  });
+  $("mtx").innerHTML=h;
+  $("mtxcap").textContent="Hall "+S.L+" \u00d7 "+S.W+" \u00d7 "+S.H.toFixed(1)+" m = "+num(S.L*S.W*S.H,0)
+    +" m\u00b3 \u00b7 layer depth "+S.D.toFixed(1)+" m \u00b7 pack "+num(S.E,0)+" kWh \u00b7 screening margin "+K.tgt
+    +" % of LEL. Percentages rounded to reflect input quality. Bars scaled to 160 % of LEL; the tick marks the screening margin. "
+    +"These four rows use literature scaling and ignore any pack-level override.";
+}
+
+/* -------- layer depth ladder -------- */
+function ladder(){
+  var depths=[1,1.5,2,2.5,3,4,5,6].filter(function(d){return d<=S.H;});
+  if(depths.indexOf(S.D)<0 && S.D<=S.H) depths.push(S.D);
+  depths.sort(function(a,b){return a-b;});
+  var h="", classes={};
+  depths.forEach(function(d){
+    var r=calc({D:d});
+    var cl=classify(r.lelB);
+    classes[cl.i]=true;
+    var cur=(Math.abs(d-S.D)<0.01);
+    h+='<tr'+(cur?' class="on"':'')+'><td class="n">'+d.toFixed(1)+' m'
+      +(cur?' <span style="color:var(--accent)">\u25c0 current</span>':'')+'</td>'
+      +'<td class="n">'+num(r.layer,0)+' m\u00b3</td>'
+      +'<td class="n">'+num(r.cB,1)+' vol-%</td>'
+      +'<td class="n" style="color:'+cl.col+';font-weight:600">\u2248'+pctR(r.lelB)+' %</td>'
+      +'<td><span class="pill '+cl.pill+'">'+cl.t+'</span></td></tr>';
+  });
+  $("ladder").innerHTML=h;
+  var n=Object.keys(classes).length;
+  $("laddercap").textContent="All other inputs held at the current scenario. "
+    +(n>1 ? "Across this range the classification changes "+(n-1)+" time"+(n>1?"s":"")+"."
+          : "The classification does not change across this range.");
+  $("ldCur").textContent=S.D.toFixed(1)+" m";
+  $("ladderVerdict").innerHTML = (n>1)
+    ? '<div class="notebox esc"><h4>The screening decision is sensitive to an unresolved physical assumption</h4>'
+      +'<p style="font-size:13.5px;margin-bottom:0">Changing only the assumed layer depth — a value with no '
+      +'evidential basis — moves this case between screening classifications. The model therefore cannot, on '
+      +'its own, tell a planner which classification applies. Resolving the stratification assumption is a '
+      +'precondition for using the result, not a refinement of it.</p></div>'
+    : '<div class="notebox"><h4>Classification stable across layer depth</h4>'
+      +'<p style="font-size:13.5px;margin-bottom:0">At this scenario the classification does not change across '
+      +'the plausible range of layer depth. That makes the result more robust to the dominant unknown — though '
+      +'the other limitations in Section 13, particularly cell-to-pack scaling, still apply in full.</p></div>';
+  return n>1;
+}
+
+/* -------- tornado -------- */
+function tornado(){
+  var base=calc().lelB;
+  var dMax=Math.min(8,S.H);
+  var defs=[
+   {n:"Layer depth",u:"1 – "+dMax.toFixed(1)+" m",e:"Unvalidated assumption [B1]",weak:true,
+    a:calc({D:1}).lelB, b:calc({D:dMax}).lelB},
+   {n:"Specific off-gas volume",u:"0.27 – 2.0 L/Wh",e:"Cell-scale published range [A1–A3]",
+    a:calc({vspec:0.27}).lelB, b:calc({vspec:2.0}).lelB},
+   {n:"Share of pack involved",u:"20 – 100 %",e:"Unvalidated assumption [B2]",weak:true,
+    a:calc({F:20}).lelB, b:calc({F:100}).lelB},
+   {n:"Pack capacity",u:"250 – 1000 kWh",e:"Manufacturer-dependent [B4]",
+    a:calc({E:250}).lelB, b:calc({E:1000}).lelB},
+   {n:"Hall footprint",u:"\u00b140 % of length",e:"Project-specific [C1]",
+    a:calc({L:S.L*1.4}).lelB, b:calc({L:S.L*0.6}).lelB},
+   {n:"Lower explosion limit",u:"6.2 – 9.2 vol-%",e:"Published range [A4–A5]",
+    a:calc({lel:9.2}).lelB, b:calc({lel:6.2}).lelB}
+  ];
+  var rows=defs.map(function(t){
+    return {n:t.n,u:t.u,e:t.e,weak:t.weak,min:Math.min(t.a,t.b),max:Math.max(t.a,t.b),
+            swing:Math.abs(t.b-t.a)};
+  }).sort(function(p,q){return q.swing-p.swing;});
+  var top=Math.max.apply(null,rows.map(function(r){return r.max;}).concat([base,1]));
+  var scale=top*1.05;
+  var h="";
+  rows.forEach(function(r){
+    h+='<div class="trow"><div class="tname">'+r.n+'<small>'+r.u+' \u00b7 '+r.e+'</small></div>'
+      +'<div class="tbar"><i style="left:'+(r.min/scale*100)+'%;width:'+((r.max-r.min)/scale*100)
+      +'%;background:'+(r.weak?"#5B4B7A":"#2F5D73")+';opacity:.8"></i>'
+      +'<u style="left:'+(base/scale*100)+'%"></u></div>'
+      +'<div class="tval">\u2248'+pctR(r.min)+' – '+pctR(r.max)+' %</div></div>';
+  });
+  $("tornado").innerHTML=h+'<div class="taxis"><span>0 % of LEL</span><span>'
+    +pctR(scale/2)+' %</span><span>'+pctR(scale)+' %</span></div>';
+  $("tcap").textContent="Ranked by swing in Assessment B. Purple bars have no published evidence base — "
+    +"their range is a judgement. Marker shows the current point estimate (\u2248"+pctR(base)
+    +" % of LEL). Largest influence: "+rows[0].n+". One-at-a-time variation does not capture parameter interaction.";
+  return rows[0];
+}
+
+/* -------- evidence register -------- */
+var REG=[
+ ["A1","Off-gas volume, LFP",function(){return K.lfp.toFixed(2)+" L/Wh";},"Published experiment",
+  "Cell","Wrong scale for pack","Medium","High","Model input","Pack-level manufacturer data",true],
+ ["A2","Off-gas volume, NMC",function(){return K.nmc.toFixed(2)+" L/Wh";},"Published experiment",
+  "Cell","Wrong scale for pack","Medium","High","Model input","Pack-level manufacturer data",true],
+ ["A3","Conservative bound",function(){return K.cons.toFixed(2)+" L/Wh";},"Engineering convention",
+  "Cell","Bounding value only","Low","High","Bounding input","Confirmation that 2\u00d7 holds at pack scale",true],
+ ["A4","LEL, LFP mixture",function(){return K.lelL.toFixed(1)+" vol-%";},"Published experiment",
+  "Cell","Composition varies with SOC","Medium","Medium","Threshold","Composition analysis for the cell",true],
+ ["A5","LEL, NMC mixture",function(){return K.lelN.toFixed(1)+" vol-%";},"Published experiment",
+  "Cell","Reported spread 6.3\u20139.2","Medium","Medium","Threshold","Composition analysis for the cell",true],
+ ["A6","Screening margin",function(){return K.tgt.toFixed(0)+" % LEL";},"Prototype convention",
+  "\u2014","Not application-specific","Low","Medium","Classification","Specialist confirmation for this use",true],
+ ["A7","Separation distance",function(){return K.sep.toFixed(1)+" m";},"Industry guidance",
+  "Road vehicle","Rail transfer unestablished","Medium","Low","Planning output","Whether guidance transfers to rail",true],
+ ["A8","Cooling water rate",function(){return K.wat.toFixed(0)+" L/min";},"Illustrative placeholder",
+  "\u2014","None","Low","Low","Planning output","Fire service tactical plan",true],
+ ["A9","Jet flame / fragment distance","5 m / >30 m","Module-scale test programme",
+  "Module (2.65\u20136.85 kWh)","Pack extrapolation unestablished","Medium","Low","Planning output",
+  "Pack-scale test data",true],
+ ["A10","Dilution relation","Q = (V/t)(1/c\u22121)","Battery-room practice",
+  "Steady evolution","Applied outside intended scope","Low","Medium","Derived output",
+  "Ventilation specialist review",true],
+ ["B1","Layer depth",function(){return S.D.toFixed(1)+" m";},"Unvalidated assumption",
+  "\u2014","No basis at any scale","Low","Very high","Dominant driver","CFD or full-scale measurement",false],
+ ["B2","Share involved",function(){return S.F.toFixed(0)+" %";},"User input",
+  "\u2014","Depends on pack design","Low","High","Model input","Propagation test data",false],
+ ["B3","Release duration",function(){return S.T.toFixed(0)+" min";},"User input",
+  "\u2014","No measured basis","Low","Medium","Dilution input","Measured release profile",false],
+ ["B4","Pack capacity",function(){return S.E.toFixed(0)+" kWh";},"Manufacturer-dependent",
+  "Pack","Illustrative default","Medium","High","Model input","Vehicle specification",false],
+ ["B5","Pack off-gas override",function(){return OV.packV===null?"not supplied":OV.packV+" m\u00b3";},
+  "Manufacturer data","Pack","Direct \u2014 no scaling","High","High","Overrides A1\u2013A3",
+  "Test conditions and scale to be stated",false],
+ ["C1","Hall dimensions",function(){return S.L+"\u00d7"+S.W+"\u00d7"+S.H.toFixed(1)+" m";},"User input",
+  "Project","Illustrative default","High","High","Model input","Survey drawings",false],
+ ["C2","Vehicle length",function(){return S.V.toFixed(0)+" m";},"User input",
+  "Project","Illustrative default","High","Low","Planning output","Vehicle specification",false],
+ ["D1","Free-volume deduction","none applied","Simplification",
+  "\u2014","Overstates dilution volume","Low","Medium","Simplification","Deduct occupied volume",false],
+ ["D2","Temperature correction","none applied","Simplification",
+  "\u2014","Understates displaced volume","Low","Medium","Simplification","Release temperature data",false],
+ ["D3","Mixing model","uniform layer","Simplification",
+  "\u2014","No momentum or entrainment","Low","High","Structural","CFD simulation",false]
+];
+
+var flt="all";
+function register(){
+  var h="";
+  REG.forEach(function(r){
+    var conf=r[6], sens=r[7], ver=r[10];
+    if(flt==="sens" && sens.indexOf("High")<0) return;
+    if(flt==="ver" && !ver) return;
+    if(flt!=="all"&&flt!=="sens"&&flt!=="ver" && conf!==flt) return;
+    var cp=conf==="Low"?"hi":(conf==="Medium"?"md":"lo");
+    var sp=sens.indexOf("Very")===0?"hi":(sens==="High"?"hi":(sens==="Medium"?"md":"lo"));
+    var val=(typeof r[2]==="function")?r[2]():r[2];
+    h+='<tr><td class="n">['+r[0]+']</td><td>'+r[1]+'</td><td class="n">'+val+'</td>'
+      +'<td>'+r[3]+'</td><td class="n">'+r[4]+'</td><td style="font-size:11.5px">'+r[5]+'</td>'
+      +'<td><span class="pill '+cp+'">'+conf+'</span></td>'
+      +'<td><span class="pill '+sp+'">'+sens+'</span></td>'
+      +'<td style="font-size:11.5px">'+r[8]+'</td>'
+      +'<td style="font-size:11.5px;color:var(--mid)">'+r[9]
+      +(ver?'<br><span class="pill md" style="margin-top:3px">verification required</span>':'')+'</td></tr>';
+  });
+  if(!h) h='<tr><td colspan="10" style="color:var(--dim);padding:16px">No parameters match this filter.</td></tr>';
+  $("reg").innerHTML=h;
+}
+
+/* -------- checklist -------- */
+var FIELDS=[
+ ["Battery chemistry","cell type and cathode composition"],
+ ["Pack capacity","nominal and usable energy"],
+ ["Maximum state of charge in workshop","affects released volume"],
+ ["Cell and module architecture","number, format, arrangement"],
+ ["Pack enclosure","sealed, vented, or open"],
+ ["Vent location","where gas leaves the pack"],
+ ["Vent direction","upward, downward, or to vehicle exterior"],
+ ["Pack-level off-gas volume","the figure that would replace scaling"],
+ ["Off-gas composition","determines the explosion limit"],
+ ["Peak release rate","governs instantaneous ventilation demand"],
+ ["Release duration","governs average demand"],
+ ["Release temperature","for volume correction"],
+ ["Release pressure","affects dispersion behaviour"],
+ ["Propagation behaviour","whether one cell involves the pack"],
+ ["Test conditions","SOC, trigger, environment"],
+ ["Test scale","cell, module or pack"],
+ ["Available safety documentation","existing assessments held by the manufacturer"]
+];
+var STATES=["Available","Required","Unknown","N/A"];
+var SCOL={"Available":"#2F5D73","Required":"#A8321C","Unknown":"#A9650C","N/A":"#71827F"};
+var chkState=FIELDS.map(function(){return 2;});
+
+function checklist(){
+  var h="";
+  FIELDS.forEach(function(f,i){
+    h+='<div class="chkrow"><div class="chkname">'+f[0]+'<small>'+f[1]+'</small></div>'
+      +'<div class="states" data-i="'+i+'">'
+      +STATES.map(function(s,j){
+        var on=chkState[i]===j;
+        return '<button data-j="'+j+'" aria-pressed="'+on+'"'
+          +(on?' style="background:'+SCOL[s]+'"':'')+'>'+s.toUpperCase()+'</button>';
+      }).join("")+'</div></div>';
+  });
+  var counts={};
+  STATES.forEach(function(s,j){counts[s]=chkState.filter(function(x){return x===j;}).length;});
+  h+='<div class="chksum">'+STATES.map(function(s){
+    return s.toUpperCase()+": "+counts[s];}).join("  \u00b7  ")
+    +'  \u00b7  '+FIELDS.length+' fields total'
+    +(counts["Required"]>0?'  \u2014  '+counts["Required"]+' outstanding':'')+'</div>';
+  $("chk").innerHTML=h;
+}
+$("chk").addEventListener("click",function(e){
+  var b=e.target.closest("button"); if(!b) return;
+  var row=b.closest(".states"); if(!row) return;
+  chkState[+row.dataset.i]=+b.dataset.j;
+  checklist();
+});
+
+/* -------- alerts -------- */
+function alerts(r){
+  var a=[];
+  if(S.D>=S.H) a.push(["esc","GEOMETRY","Layer depth equals or exceeds clear height. Assessment B collapses to whole-hall mixing and both columns agree — a degenerate case, not a result."]);
+  if(S.V>S.L) a.push(["esc","GEOMETRY","Vehicle length exceeds hall length. The scenario is geometrically impossible; the section drawing is not meaningful."]);
+  if(S.chem==="cons"&&OV.packV===null) a.push(["","BASIS","Conservative bound selected: highest published off-gas volume paired with the lowest published explosion limit. No single chemistry exhibits both. This bounds the problem; it does not describe a physical case."]);
+  if(S.F<=25) a.push(["","BASIS","A low involved fraction assumes propagation is arrested. That requires propagation test data for the specific pack — it is not a property of the chemistry."]);
+  if(r.ach>12) a.push(["esc","OUTPUT","Indicative dilution flow exceeds 12 ACH against hall volume, far outside conventional maintenance-hall ventilation. This reflects the input combination, not a buildable specification."]);
+  if(S.E>1200) a.push(["","RANGE","Pack capacity above 1200 kWh is outside the range of published regional vehicle data. Treat as extrapolation."]);
+  if(S.T<=3) a.push(["","RANGE","Very short release durations drive the dilution figure sharply upward. The steady-state relation is least reliable here."]);
+  if(OV.packV!==null) a.push(["","OVERRIDE","Pack-level off-gas volume supplied. Cell-to-pack scaling bypassed; the scenario table below still uses literature scaling for comparison."]);
+  $("alerts").innerHTML=a.map(function(x){
+    return '<div class="alert '+x[0]+'"><span class="ic">'+x[1]+'</span><span>'+x[2]+'</span></div>';}).join("");
+}
+
+/* -------- envelope bar -------- */
+function envBar(r,env){
+  var scale=Math.max(env.hi*1.08, 120);
+  function px(v){return Math.min(100,Math.max(0,v/scale*100));}
+  var loC=classify(env.lo), hiC=classify(env.hi);
+  var h='<i style="left:'+px(env.lo)+'%;width:'+(px(env.hi)-px(env.lo))+'%"></i>'
+    +'<b style="left:'+px(K.tgt)+'%"></b><b style="left:'+px(100)+'%"></b>'
+    +'<u style="left:'+px(r.lelB)+'%"></u>'
+    +'<span style="left:'+px(K.tgt)+'%">'+K.tgt+'% margin</span>'
+    +'<span style="left:'+px(100)+'%">100% LEL</span>';
+  $("envbar").innerHTML=h;
+  var spans=(loC.i!==hiC.i);
+  $("envVerdict").innerHTML = spans
+    ? '<div style="border:1px solid var(--unres);background:#F5F3F8;padding:14px 16px">'
+      +'<div style="font-family:\'IBM Plex Mono\',monospace;font-size:10px;letter-spacing:.14em;'
+      +'text-transform:uppercase;color:var(--unres);font-weight:600;margin-bottom:7px">Decision-sensitive</div>'
+      +'<p style="font-size:13.5px;margin:0;color:var(--mid)">Across the credible range of the unresolved '
+      +'assumptions the result spans <b>\u2248'+pctR(env.lo)+' % to \u2248'+pctR(env.hi)+' % of LEL</b>, which '
+      +'crosses a classification boundary: the low case is <b>'+loC.t.toLowerCase()+'</b> while the high case is '
+      +'<b>'+hiC.t.toLowerCase()+'</b>. The available evidence does not support a single robust classification. '
+      +'Additional information is required before this result can carry a planning decision — see Section 09.</p></div>'
+    : '<div style="border:1px solid var(--rule);background:#FAFBFA;padding:14px 16px">'
+      +'<div style="font-family:\'IBM Plex Mono\',monospace;font-size:10px;letter-spacing:.14em;'
+      +'text-transform:uppercase;color:'+loC.col+';font-weight:600;margin-bottom:7px">Classification stable</div>'
+      +'<p style="font-size:13.5px;margin:0;color:var(--mid)">Across the credible range the result spans '
+      +'<b>\u2248'+pctR(env.lo)+' % to \u2248'+pctR(env.hi)+' % of LEL</b> and remains within one classification: '
+      +'<b>'+loC.t.toLowerCase()+'</b>. The classification is robust to the unresolved assumptions, though the '
+      +'structural limitations in Section 13 still apply.</p></div>';
+  return spans;
+}
+
+/* -------- render -------- */
+function render(){
+  var r=calc();
+  draw($("svgA"),r,"A"); draw($("svgB"),r,"B");
+
+  var cl=classify(r.lelB);
+  var env=envelope();
+  var decisionSensitive=envBar(r,env);
+  var worst=tornado();
+  var ladderSpans=ladder();
+
+  $("dResult").textContent="\u2248"+pctR(r.lelB)+" % LEL";
+  $("dResult").style.color=cl.col;
+  $("dResultN").textContent=cl.code+" \u00b7 roof-layer assessment";
+
+  var evid = OV.packV!==null ? "Medium" : "Low\u2013Medium";
+  $("dEvid").textContent=evid;
+  $("dEvid").style.color = OV.packV!==null ? "#A9650C" : "#A8321C";
+  $("dEvidN").textContent = OV.packV!==null
+    ? "pack-level data supplied; layer depth still unvalidated"
+    : "cell-scale data scaled linearly; key inputs unvalidated";
+
+  var sensTxt = decisionSensitive ? "Very high" : (ladderSpans?"High":"Moderate");
+  $("dSens").textContent=sensTxt;
+  $("dSens").style.color = decisionSensitive?"#A8321C":(ladderSpans?"#A9650C":"#2F5D73");
+  $("dSensN").textContent="dominant driver: "+worst.n.toLowerCase();
+
+  var conf = decisionSensitive ? "Low" : (OV.packV!==null ? "Medium" : "Low\u2013Medium");
+  $("dConf").textContent=conf;
+  $("dConf").style.color = decisionSensitive?"#5B4B7A":(OV.packV!==null?"#A9650C":"#A8321C");
+  $("dConfN").textContent = decisionSensitive
+    ? "envelope crosses a classification boundary"
+    : "classification stable, inputs still unvalidated";
+
+  $("dAct").textContent = decisionSensitive
+    ? "Resolve layer-depth assumption"
+    : (cl.i===3 ? "Commission specialist assessment"
+    : (cl.i===2 ? "Review with fire protection" : "Record assumptions; re-check at design stage"));
+  $("dActN").textContent = decisionSensitive
+    ? "before relying on the result \u2014 see \u00a709"
+    : "see \u00a709 for information needed";
+
+  $("q1").textContent=S.T+" min";
+  $("q2").textContent=approx(r.rate)+" m\u00b3/h";
+  $("q3").textContent=approx(r.Q)+" m\u00b3/h";
+  $("q4").textContent="\u2248"+num(Math.round(r.ach*2)/2,1)+" ACH";
+
+  $("ovStatus").innerHTML = (OV.packV!==null||OV.packLel!==null)
+    ? '<span style="color:#A9650C;font-weight:600">Override active</span><br>'
+      +(OV.packV!==null?"volume: "+OV.packV+" m\u00b3 (scaling bypassed)<br>":"")
+      +(OV.packLel!==null?"LEL: "+OV.packLel+" vol-%":"")
+    : "Using literature scaling<br><span style=\"color:var(--dim)\">evidence status: unvalidated approximation</span>";
+
+  matrix(S.chem==="lfp"?(S.F<=50?"module":"lfp"):(S.chem==="nmc"?"nmc":"cons"));
+  register(); alerts(r); syncScenario();
+}
+
+/* -------- wiring -------- */
+["L","W","H","E","F","D","T","V"].forEach(function(k){
+  $(k).addEventListener("input",function(){
+    var v=parseFloat(this.value); if(!isFinite(v))return;
+    S[k]=v;
+    var lb=$("l"+k); if(lb) lb.textContent=(k==="H"||k==="D")?v.toFixed(1):v;
+    render();
+  });
+});
+$("chem").addEventListener("click",function(e){
+  var b=e.target.closest("button"); if(!b)return;
+  Array.prototype.forEach.call(this.querySelectorAll("button"),function(x){
+    x.setAttribute("aria-pressed",String(x===b));});
+  S.chem=b.dataset.v; render();
+});
+var CMAP={cLfp:"lfp",cNmc:"nmc",cCons:"cons",cLelL:"lelL",cLelN:"lelN",cTgt:"tgt",cSep:"sep",cWat:"wat"};
+Object.keys(CMAP).forEach(function(id){
+  $(id).addEventListener("input",function(){
+    var v=parseFloat(this.value);
+    if(isFinite(v)&&v>0){K[CMAP[id]]=v;render();}
+  });
+});
+$("packV").addEventListener("input",function(){
+  var v=parseFloat(this.value);
+  OV.packV=(isFinite(v)&&v>0)?v:null; render();
+});
+$("packLel").addEventListener("input",function(){
+  var v=parseFloat(this.value);
+  OV.packLel=(isFinite(v)&&v>=0.5)?v:null; render();
+});
+function syncScenario(){
+  Array.prototype.forEach.call(document.querySelectorAll("[data-p]"),function(c){
+    var row=ROWS.filter(function(x){return x.k===c.dataset.p;})[0];
+    c.setAttribute("aria-pressed",String(!!(row&&row.chem===S.chem&&row.F===S.F)));});
+}
+Array.prototype.forEach.call(document.querySelectorAll("[data-p]"),function(c){
+  c.addEventListener("click",function(){
+    var row=ROWS.filter(function(x){return x.k===c.dataset.p;})[0]; if(!row)return;
+    S.chem=row.chem; S.F=row.F;
+    $("F").value=row.F; $("lF").textContent=row.F;
+    Array.prototype.forEach.call($("chem").querySelectorAll("button"),function(b){
+      b.setAttribute("aria-pressed",String(b.dataset.v===row.chem));});
+    render();});
+});
+Array.prototype.forEach.call(document.querySelectorAll("[data-flt]"),function(b){
+  b.addEventListener("click",function(){
+    Array.prototype.forEach.call(document.querySelectorAll("[data-flt]"),function(x){
+      x.setAttribute("aria-pressed",String(x===b));});
+    flt=b.dataset.flt; register();});
+});
+$("btnReset").addEventListener("click",function(){
+  K=Object.assign({},DEF); S=Object.assign({},BASE); OV={packV:null,packLel:null};
+  Object.keys(CMAP).forEach(function(id){$(id).value=DEF[CMAP[id]];});
+  $("packV").value=""; $("packLel").value="";
+  ["L","W","H","E","F","D","T","V"].forEach(function(k){
+    $(k).value=BASE[k];
+    var lb=$("l"+k); if(lb) lb.textContent=(k==="H"||k==="D")?BASE[k].toFixed(1):BASE[k];});
+  Array.prototype.forEach.call($("chem").querySelectorAll("button"),function(b){
+    b.setAttribute("aria-pressed",String(b.dataset.v===BASE.chem));});
+  render();
+});
+
+function scenarioText(){
+  var r=calc(), cl=classify(r.lelB), env=envelope();
+  var loC=classify(env.lo), hiC=classify(env.hi);
+  var chk=FIELDS.map(function(f,i){return "  "+STATES[chkState[i]].toUpperCase().padEnd(10)+f[0];}).join("\n");
+  return ["Concept-stage battery off-gas screening - scenario summary",
+  "Generated "+new Date().toISOString().slice(0,10)+" - unvalidated student prototype",
+  "","INPUTS",
+  "Hall                  "+S.L+" x "+S.W+" x "+S.H.toFixed(1)+" m ("+num(r.hall,0)+" m3)",
+  "Pack capacity         "+S.E+" kWh",
+  "Share involved        "+S.F+" %",
+  "Chemistry             "+S.chem+" (v="+r.v.toFixed(2)+" L/Wh, LEL="+r.lel.toFixed(1)+" vol-%)",
+  "Layer depth           "+S.D.toFixed(1)+" m ("+num(r.layer,0)+" m3)  [UNVALIDATED]",
+  "Release duration      "+S.T+" min  [UNVALIDATED]",
+  "Screening margin      "+K.tgt+" % of LEL  [prototype convention, not regulatory]",
+  "Pack-level override   "+(OV.packV!==null?OV.packV+" m3 (scaling bypassed)":"none - linear cell-to-pack scaling"),
+  "","RESULTS (rounded to reflect input quality)",
+  "Off-gas volume        "+approx(r.gas)+" m3",
+  "Assessment A          "+num(r.cA,1)+" vol-% = ~"+pctR(r.lelA)+" % of LEL (whole hall)",
+  "Assessment B          "+num(r.cB,1)+" vol-% = ~"+pctR(r.lelB)+" % of LEL (roof layer)",
+  "Average release rate  "+approx(r.rate)+" m3/h",
+  "Indicative dilution   "+approx(r.Q)+" m3/h = ~"+num(Math.round(r.ach*2)/2,1)+" ACH vs hall",
+  "                      NOT a ventilation design or fan specification",
+  "","DECISION",
+  "Point classification  "+cl.code+" - "+cl.t,
+  "Credible envelope     ~"+pctR(env.lo)+" % to ~"+pctR(env.hi)+" % of LEL",
+  "Envelope spans        "+(loC.i!==hiC.i
+      ? "MORE THAN ONE CLASSIFICATION - DECISION-SENSITIVE"
+      : "a single classification"),
+  "Decision confidence   "+(loC.i!==hiC.i?"Low":(OV.packV!==null?"Medium":"Low-Medium")),
+  "","MANUFACTURER DATA CHECKLIST",chk,
+  "","This is an unvalidated screening prototype. It does not determine safety,",
+  "compliance, ventilation design or explosion protection, does not predict a",
+  "thermal runaway event, and does not replace CFD or a fire engineer."].join("\n");
+}
+$("btnCopy").addEventListener("click",function(){
+  var t=scenarioText(), b=this;
+  function done(ok){b.textContent=ok?"Copied":"Copy failed";
+    setTimeout(function(){b.textContent="Copy scenario";},1600);}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(t).then(function(){done(true);},function(){done(false);});
+  } else {
+    var ta=document.createElement("textarea");
+    ta.value=t; document.body.appendChild(ta); ta.select();
+    try{document.execCommand("copy");done(true);}catch(e){done(false);}
+    document.body.removeChild(ta);}
+});
+$("btnCsv").addEventListener("click",function(){
+  var r=calc(), cl=classify(r.lelB), env=envelope();
+  var loC=classify(env.lo), hiC=classify(env.hi);
+  var rows=[["Item","Value","Unit","Evidence status"],
+    ["Hall length",S.L,"m","User input"],["Hall width",S.W,"m","User input"],
+    ["Clear height",S.H,"m","User input"],["Hall volume",Math.round(r.hall),"m3","Derived"],
+    ["Pack capacity",S.E,"kWh","Manufacturer-dependent"],
+    ["Share involved",S.F,"%","Unvalidated assumption"],
+    ["Chemistry",S.chem,"-","User input"],
+    ["Specific off-gas",r.v.toFixed(2),"L/Wh","Cell-scale literature"],
+    ["LEL",r.lel.toFixed(1),"vol-%","Cell-scale literature"],
+    ["Layer depth",S.D,"m","Unvalidated - dominant driver"],
+    ["Layer volume",Math.round(r.layer),"m3","Derived"],
+    ["Release duration",S.T,"min","Unvalidated assumption"],
+    ["Screening margin",K.tgt,"% LEL","Prototype convention - not regulatory"],
+    ["Pack override",OV.packV===null?"none":OV.packV,"m3","Manufacturer data"],
+    ["Off-gas volume",sig2(r.gas),"m3","Derived - 2 sig figs"],
+    ["Assessment A",pctR(r.lelA),"% LEL","Derived - rounded"],
+    ["Assessment B",pctR(r.lelB),"% LEL","Derived - rounded"],
+    ["Average release rate",sig2(r.rate),"m3/h","Derived"],
+    ["Indicative dilution flow",sig2(r.Q),"m3/h","Order of magnitude - not a design"],
+    ["ACH equivalent",(Math.round(r.ach*2)/2).toFixed(1),"1/h","Order of magnitude"],
+    ["Point classification",cl.code+" "+cl.t,"-","Classification"],
+    ["Envelope low",pctR(env.lo),"% LEL","Across unresolved assumptions"],
+    ["Envelope high",pctR(env.hi),"% LEL","Across unresolved assumptions"],
+    ["Decision-sensitive",loC.i!==hiC.i?"YES":"no","-","Envelope crosses a boundary"],
+    ["Note","Unvalidated screening prototype. Not a safety, compliance, ventilation or explosion-protection determination.","-","-"]];
+  FIELDS.forEach(function(f,i){rows.push(["Data request: "+f[0],STATES[chkState[i]],"-","Checklist"]);});
+  var csv=rows.map(function(x){return x.map(function(c){
+    return '"'+String(c).replace(/"/g,'""')+'"';}).join(",");}).join("\r\n");
+  var blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8;"});
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob); a.download="offgas-screening-scenario.csv";
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);document.body.removeChild(a);},400);
+});
+$("btnPrint").addEventListener("click",function(){window.print();});
+
+checklist();
+render();
+})();
+</script>
+</body>
+</html>
